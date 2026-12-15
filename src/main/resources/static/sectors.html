@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sectors - GrowPath</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">↗</span><div><strong>GrowPath</strong><small>Indian Market Investment Planner</small></div></div>
+    <div class="right">
+      <nav>
+        <a href="index.html">Planner</a>
+        <a class="active" href="sectors.html">Sectors</a>
+        <a href="sip.html">SIP Compounder</a>
+        <a href="index.html#quiz">Risk Profile</a>
+      </nav>
+      <button type="button" id="themeBtn" class="theme-btn">🌙 Dark</button>
+    </div>
+  </header>
+
+  <main>
+    <h1>Sectors</h1>
+    <p class="sub">Sample data, not real returns</p>
+
+    <div class="card">
+      <label>Rank by
+        <select id="period">
+          <option value="month1">1 month</option>
+          <option value="month6">6 months</option>
+          <option value="year1" selected>1 year</option>
+        </select>
+      </label>
+      <table><tbody id="rows"></tbody></table>
+    </div>
+
+    <p class="note">Past performance does not guarantee future returns. Educational only.</p>
+  </main>
+  <script src="sectors.js"></script>
+</body>
+</html>

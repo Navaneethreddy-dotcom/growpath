@@ -3,17 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SIP Calculator - GrowPath</title>
+  <title>SIP Compounder - GrowPath</title>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">↗</span><div><strong>GrowPath</strong><small>Indian Market Investment Planner</small></div></div>
+    <div class="right">
+      <nav>
+        <a href="index.html">Planner</a>
+        <a href="sectors.html">Sectors</a>
+        <a class="active" href="sip.html">SIP Compounder</a>
+        <a href="index.html#quiz">Risk Profile</a>
+      </nav>
+      <button type="button" id="themeBtn" class="theme-btn">🌙 Dark</button>
+    </div>
+  </header>
+
   <main>
-    <h1>SIP Calculator</h1>
-    <p><a href="index.html">Back to planner</a></p>
+    <h1>SIP Compounder</h1>
+    <p class="sub">See how a monthly investment could grow</p>
 
     <form id="sipForm" class="card">
-      <label>Monthly amount (₹) <input id="monthly" type="number" min="100" max="1000000" required /></label>
-      <label>Years <input id="years" type="number" min="1" max="40" required /></label>
+      <label>Monthly amount (₹) <input id="monthly" type="number" min="100" max="1000000" value="5000" required /></label>
+      <label>Years <input id="years" type="number" min="1" max="40" value="10" required /></label>
       <label>Assumed yearly return (%) <input id="rate" type="number" min="1" max="30" step="0.1" value="10" required /></label>
       <button type="submit">Calculate</button>
     </form>

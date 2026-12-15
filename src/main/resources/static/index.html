@@ -4,36 +4,98 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GrowPath</title>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main>
-    <h1>GrowPath</h1>
+  <header class="topbar">
+    <div class="brand"><span class="logo">↗</span><div><strong>GrowPath</strong><small>Indian Market Investment Planner</small></div></div>
+    <div class="right">
+      <nav>
+        <a class="active" href="index.html">Planner</a>
+        <a href="sectors.html">Sectors</a>
+        <a href="sip.html">SIP Compounder</a>
+        <a href="index.html#quiz">Risk Profile</a>
+      </nav>
+      <button type="button" id="themeBtn" class="theme-btn">🌙 Dark</button>
+    </div>
+  </header>
 
-    <p><a href="sip.html">SIP calculator</a></p>
-    <form id="planForm" class="card">
-      <label>Age <input id="age" type="number" min="18" max="80" required /></label>
-      <label>Amount (₹) <input id="amount" type="number" min="1000" max="100000000" required /></label>
-      <label>Risk
-        <select id="risk">
-          <option value="LOW">Low</option>
-          <option value="MEDIUM" selected>Medium</option>
-          <option value="HIGH">High</option>
-        </select>
-      </label>
-      <label>Years <input id="years" type="number" min="1" max="40" required /></label>
-      <button type="submit">Show my plan</button>
+  <main class="wide">
+    <h1>Smart Investment Planner &amp; Asset Allocator</h1>
+    <p class="sub">A split based on your age, risk level, time and amount</p>
+
+    <form id="planForm" class="card controls" novalidate>
+      <div class="triple">
+        <label>Your age <input id="age" type="number" min="18" max="80" value="25" inputmode="numeric" /></label>
+        <label>Risk
+          <select id="risk">
+            <option value="LOW">Low</option>
+            <option value="MEDIUM" selected>Medium</option>
+            <option value="HIGH">High</option>
+          </select>
+        </label>
+        <label>Years <input id="years" type="number" min="1" max="40" value="10" inputmode="numeric" /></label>
+      </div>
+      <div>
+        <label for="amount">Investment amount (₹)</label>
+        <input id="amount" class="big" inputmode="numeric" value="5,00,000" />
+        <div class="chips">
+          <button type="button" data-amount="50000">₹50,000</button>
+          <button type="button" data-amount="100000">₹1,00,000</button>
+          <button type="button" data-amount="500000">₹5,00,000</button>
+          <button type="button" data-amount="1000000">₹10,00,000</button>
+        </div>
+      </div>
+      <div>
+        <div class="toggle">
+          <button type="button" data-mode="monthly">Monthly SIP</button>
+          <button type="button" data-mode="lump" class="active">Lump Sum</button>
+        </div>
+        <button type="submit">⚡ Generate Smart Plan</button>
+      </div>
     </form>
+    <p id="message" role="alert"></p>
 
-    <p id="message"></p>
+    <div id="result" class="layout" hidden>
+      <section class="card">
+        <h2>Suggested Asset Allocation</h2>
+        <div class="chart">
+          <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="Asset allocation chart"></svg>
+          <div class="center"><strong id="centerMain"></strong><span id="centerSub"></span></div>
+        </div>
+        <div id="legend" class="legend"></div>
+      </section>
+      <section class="card">
+        <h2>Allocation Breakdown &amp; Strategy</h2>
+        <div id="rows"></div>
+        <p id="why" class="why"></p>
+      </section>
+    </div>
 
-    <section id="result" class="card" hidden>
-      <div id="donut"></div>
-      <table><tbody id="rows"></tbody></table>
-    </section>
+    <h2>Sectors by 1-Year Performance</h2>
+    <p class="sub">Sample data, not real returns</p>
+    <div id="sectors" class="sectors"></div>
 
     <p class="note">Educational only, not investment advice.</p>
   </main>
+
+  <dialog id="quiz">
+    <form id="quizForm">
+      <h2>Risk Profile</h2>
+      <label>If your investment fell 20%, you would
+        <select name="q1"><option value="1">Sell it</option><option value="2">Wait</option><option value="3">Buy more</option></select>
+      </label>
+      <label>Your income is
+        <select name="q2"><option value="1">Not regular</option><option value="2">Mostly regular</option><option value="3">Very stable</option></select>
+      </label>
+      <label>You want
+        <select name="q3"><option value="1">Safety first</option><option value="2">Balance of safety and growth</option><option value="3">Maximum growth</option></select>
+      </label>
+      <button type="submit">Use my risk level</button>
+    </form>
+  </dialog>
+
   <script src="app.js"></script>
 </body>
 </html>
