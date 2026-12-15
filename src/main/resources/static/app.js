@@ -173,9 +173,17 @@ $("quizForm").addEventListener("submit", e => {
 document.querySelectorAll('a[href="index.html#quiz"]').forEach(link =>
   link.addEventListener("click", e => { e.preventDefault(); $("quiz").showModal(); }));
 
+const dateText = iso => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
 fetch("/api/sectors")
   .then(r => { if (!r.ok) throw new Error(); return r.json(); })
   .then(list => {
+    if (list.length === 0) {
+      $("sectorSub").textContent = "No data yet.";
+      $("sectors").textContent = "No sector data yet. After the app starts, the first load can take a minute. Refresh the page.";
+      return;
+    }
+    $("sectorSub").textContent = "Source: AMFI data via MFAPI, as of " + dateText(list[0].asOf) + ".";
     list.sort((a, b) => b.year1 - a.year1).forEach(s => {
       const card = document.createElement("div");
       card.className = "card";
@@ -184,7 +192,7 @@ fetch("/api/sectors")
       $("sectors").append(card);
     });
   })
-  .catch(() => $("sectors").textContent = "Could not load sectors.");
+  .catch(() => { $("sectorSub").textContent = ""; $("sectors").textContent = "Could not load sectors."; });
 
 if (location.hash === "#quiz") $("quiz").showModal();
 makePlan();

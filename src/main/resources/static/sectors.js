@@ -1,3 +1,4 @@
+const dateText = iso => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const period = document.getElementById("period");
 const rows = document.getElementById("rows");
 let sectors = [];
@@ -20,5 +21,14 @@ fetch("/api/sectors")
     if (!response.ok) throw new Error();
     return response.json();
   })
-  .then(data => { sectors = data; show(); })
+  .then(data => {
+    sectors = data;
+    if (data.length === 0) {
+      document.getElementById("sub").textContent = "No data yet.";
+      rows.insertRow().insertCell().textContent = "No sector data yet. After the app starts, the first load can take a minute. Refresh the page.";
+      return;
+    }
+    document.getElementById("sub").textContent = "Source: AMFI data via MFAPI, as of " + dateText(data[0].asOf) + ". Educational only.";
+    show();
+  })
   .catch(() => { rows.insertRow().insertCell().textContent = "Could not load sectors."; });
