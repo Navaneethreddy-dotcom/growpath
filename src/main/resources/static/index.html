@@ -4,9 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GrowPath</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <h1>GrowPath is running</h1>
-  <p>Web pages work.</p>
+  <main>
+    <h1>GrowPath</h1>
+
+    <p><a href="sip.html">SIP calculator</a></p>
+    <form id="planForm" class="card">
+      <label>Age <input id="age" type="number" min="18" max="80" required /></label>
+      <label>Amount (₹) <input id="amount" type="number" min="1000" max="100000000" required /></label>
+      <label>Risk
+        <select id="risk">
+          <option value="LOW">Low</option>
+          <option value="MEDIUM" selected>Medium</option>
+          <option value="HIGH">High</option>
+        </select>
+      </label>
+      <label>Years <input id="years" type="number" min="1" max="40" required /></label>
+      <button type="submit">Show my plan</button>
+    </form>
+
+    <p id="message"></p>
+
+    <section id="result" class="card" hidden>
+      <div id="donut"></div>
+      <table><tbody id="rows"></tbody></table>
+    </section>
+
+    <p class="note">Educational only, not investment advice.</p>
+  </main>
+  <script src="app.js"></script>
 </body>
 </html>

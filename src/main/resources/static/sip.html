@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SIP Calculator - GrowPath</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h1>SIP Calculator</h1>
+    <p><a href="index.html">Back to planner</a></p>
+
+    <form id="sipForm" class="card">
+      <label>Monthly amount (₹) <input id="monthly" type="number" min="100" max="1000000" required /></label>
+      <label>Years <input id="years" type="number" min="1" max="40" required /></label>
+      <label>Assumed yearly return (%) <input id="rate" type="number" min="1" max="30" step="0.1" value="10" required /></label>
+      <button type="submit">Calculate</button>
+    </form>
+
+    <p id="output" class="card" hidden></p>
+    <p class="note">Returns are assumed, not guaranteed. Educational only.</p>
+  </main>
+  <script src="sip.js"></script>
+</body>
+</html>
