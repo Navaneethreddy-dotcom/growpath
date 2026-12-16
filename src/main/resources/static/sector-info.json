@@ -1,0 +1,10 @@
+{
+  "Banking": ["HDFC Bank", "ICICI Bank", "State Bank of India", "Axis Bank", "Kotak Mahindra Bank"],
+  "IT": ["TCS", "Infosys", "HCLTech", "Wipro", "Tech Mahindra"],
+  "Pharma": ["Sun Pharma", "Dr. Reddy's Laboratories", "Cipla", "Divi's Laboratories", "Apollo Hospitals"],
+  "Consumption": ["Hindustan Unilever", "ITC", "Nestle India", "Titan Company", "Britannia Industries"],
+  "Infrastructure": ["Larsen & Toubro", "UltraTech Cement", "NTPC", "Power Grid", "Adani Ports"],
+  "Auto": ["Maruti Suzuki", "Mahindra & Mahindra", "Bajaj Auto", "Eicher Motors", "Hero MotoCorp"],
+  "Energy": ["Reliance Industries", "NTPC", "ONGC", "Power Grid", "Coal India"],
+  "Defence": ["Hindustan Aeronautics", "Bharat Electronics", "Mazagon Dock Shipbuilders", "Bharat Dynamics"]
+}

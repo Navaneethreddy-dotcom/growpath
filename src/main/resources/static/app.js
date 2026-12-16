@@ -175,9 +175,11 @@ document.querySelectorAll('a[href="index.html#quiz"]').forEach(link =>
 
 const dateText = iso => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-fetch("/api/sectors")
-  .then(r => { if (!r.ok) throw new Error(); return r.json(); })
-  .then(list => {
+Promise.all([
+  fetch("/api/sectors").then(r => { if (!r.ok) throw new Error(); return r.json(); }),
+  fetch("sector-info.json").then(r => r.ok ? r.json() : {}).catch(() => ({}))
+])
+  .then(([list, info]) => {
     if (list.length === 0) {
       $("sectorSub").textContent = "No data yet.";
       $("sectors").textContent = "No sector data yet. After the app starts, the first load can take a minute. Refresh the page.";
@@ -189,6 +191,15 @@ fetch("/api/sectors")
       card.className = "card";
       const change = n => `<span class="${n < 0 ? "down" : "up"}">${n.toFixed(1)}%</span>`;
       card.innerHTML = `<h2>${s.sector}</h2><p>1 month ${change(s.month1)}</p><p>6 months ${change(s.month6)}</p><p>1 year ${change(s.year1)}</p>`;
+      const tags = document.createElement("div");
+      tags.className = "tags";
+      (info[s.sector] || []).slice(0, 3).forEach(c => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = c;
+        tags.append(tag);
+      });
+      card.append(tags);
       $("sectors").append(card);
     });
   })

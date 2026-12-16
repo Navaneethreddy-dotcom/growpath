@@ -21,11 +21,11 @@
     </div>
   </header>
 
-  <main>
+  <main class="wide">
     <h1>Sectors</h1>
     <p class="sub" id="sub">Loading...</p>
 
-    <div class="card">
+    <div class="card filters">
       <label>Rank by
         <select id="period">
           <option value="month1">1 month</option>
@@ -33,10 +33,22 @@
           <option value="year1" selected>1 year</option>
         </select>
       </label>
-      <table><tbody id="rows"></tbody></table>
+      <label>Order
+        <select id="order">
+          <option value="desc" selected>Highest first</option>
+          <option value="asc">Lowest first</option>
+        </select>
+      </label>
+      <label>Search sector or company
+        <input id="search" type="search" placeholder="e.g. Banking or Infosys" autocomplete="off" />
+      </label>
+      <label class="check"><input id="gainers" type="checkbox" /> Only sectors with a gain</label>
     </div>
 
-    <p class="note">Each sector is measured by one sector mutual fund (Direct plan, Growth). Past performance does not guarantee future returns. Educational only.</p>
+    <p id="count" class="note"></p>
+    <div id="cards" class="sectors"></div>
+
+    <p class="note">Each sector is measured by one sector mutual fund (Direct plan, Growth). Companies are well-known examples, not recommendations, and may be out of date. Past performance does not guarantee future returns. Educational only.</p>
   </main>
   <script src="sectors.js"></script>
 </body>

@@ -115,3 +115,16 @@ dialog::backdrop { background: #00000066; }
   .controls { grid-template-columns: 1.1fr 1fr .8fr; }
   .layout { grid-template-columns: 1fr 1fr; }
 }
+
+.filters { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
+.check { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.check input { width: auto; margin: 0; }
+.sector h2 { margin: 0 0 4px; }
+.sector .between { align-items: baseline; }
+.bigpct { font-size: 24px; font-weight: 700; }
+.others { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0; font-size: 14px; color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag { background: var(--soft); color: var(--chip-text); border-radius: 12px; padding: 3px 10px; font-size: 13px; }
+@media (min-width: 900px) {
+  .filters { grid-template-columns: 1fr 1fr 1.4fr auto; align-items: end; }
+}
