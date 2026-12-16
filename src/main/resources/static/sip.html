@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SIP Compounder - GrowPath</title>
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -21,26 +21,64 @@
     </div>
   </header>
 
-  <main>
+  <main class="wide">
     <h1>SIP Compounder</h1>
     <p class="sub">See how a monthly investment could grow</p>
 
-    <form id="sipForm" class="card" novalidate>
-      <label>Monthly amount (₹) <input id="monthly" type="number" min="100" max="1000000" value="5000" inputmode="numeric" /></label>
-      <label>Years <input id="years" type="number" min="1" max="40" value="10" inputmode="numeric" /></label>
-      <label>Assumed yearly return (%) <input id="rate" type="number" min="1" max="30" step="0.1" value="10" inputmode="decimal" /></label>
-      <button type="submit">Calculate</button>
-    </form>
+    <div class="layout">
+      <form id="sipForm" class="card" novalidate>
+        <p id="planNote" class="why"></p>
 
-    <p id="sipMessage" role="alert"></p>
+        <div class="field">
+          <label for="monthly">Monthly amount (₹)</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease by 1,000">−</button>
+            <input id="monthly" type="text" inputmode="numeric" data-format="inr" data-step="1000" data-min="100" data-max="1000000" value="5,000" />
+            <button type="button" class="step-btn" data-dir="1" aria-label="Increase by 1,000">+</button>
+          </div>
+          <p class="hint">Each click changes it by ₹1,000. You can also type any amount.</p>
+        </div>
 
-    <div id="output" class="card results" hidden>
-      <div class="stat"><small>You invest</small><strong id="rInvested"></strong></div>
-      <div class="stat"><small>Estimated gain</small><strong id="rGain" class="up"></strong></div>
-      <div class="stat"><small>Could become</small><strong id="rValue"></strong></div>
+        <div class="field">
+          <label for="years">Years</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease years">−</button>
+            <input id="years" type="number" min="1" max="40" step="1" value="7" inputmode="numeric" />
+            <button type="button" class="step-btn" data-dir="1" aria-label="Increase years">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="rate">Assumed yearly return, CAGR (%)</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease return by 1">−</button>
+            <input id="rate" type="number" min="1" max="30" step="1" value="12" inputmode="decimal" />
+            <button type="button" class="step-btn" data-dir="1" aria-label="Increase return by 1">+</button>
+          </div>
+          <p class="hint">Starts at 12%, a rough long-run Nifty 50 average. Each click changes it by 1%.
+            <button type="button" id="niftyReset" class="linkbtn">Reset to 12%</button></p>
+        </div>
+      </form>
+
+      <section>
+        <p id="sipMessage" role="alert"></p>
+        <div id="output" class="card results" hidden>
+          <div class="stat"><small>You invest</small><strong id="rInvested"></strong></div>
+          <div class="stat"><small>Estimated gain</small><strong id="rGain" class="up"></strong></div>
+          <div class="stat"><small>Could become</small><strong id="rValue"></strong></div>
+        </div>
+        <div id="chartCard" class="card" hidden>
+          <h2>Growth over the years</h2>
+          <div class="legend-line"><span>▬ Value</span><span>┅ Amount invested</span></div>
+          <svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Chart of investment growth by year"></svg>
+          <p id="chartTip" class="chart-tip"></p>
+        </div>
+      </section>
     </div>
-    <p class="note">Returns are assumed, not guaranteed. Educational only.</p>
+
+    <p class="note">The 12% default is based on the Nifty 50 total return, which was about 12.4% a year over 10 and 20 years (<a href="https://www.bajajamc.com/knowledge-centre/nifty-50-historical-returns">Bajaj AMC, as of 2026</a>). The last 3 and 5 years were lower (about 8.6% and 10.1% as of July 2026). Returns are assumed, not guaranteed. A mutual fund can earn more or less than the index. Educational only.</p>
   </main>
-  <script src="sip.js"></script>
+  <script src="stepper.js"></script>
+  <script src="sip.js?v=4"></script>
 </body>
 </html>

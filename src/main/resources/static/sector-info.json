@@ -1,10 +1,174 @@
 {
-  "Banking": ["HDFC Bank", "ICICI Bank", "State Bank of India", "Axis Bank", "Kotak Mahindra Bank"],
-  "IT": ["TCS", "Infosys", "HCLTech", "Wipro", "Tech Mahindra"],
-  "Pharma": ["Sun Pharma", "Dr. Reddy's Laboratories", "Cipla", "Divi's Laboratories", "Apollo Hospitals"],
-  "Consumption": ["Hindustan Unilever", "ITC", "Nestle India", "Titan Company", "Britannia Industries"],
-  "Infrastructure": ["Larsen & Toubro", "UltraTech Cement", "NTPC", "Power Grid", "Adani Ports"],
-  "Auto": ["Maruti Suzuki", "Mahindra & Mahindra", "Bajaj Auto", "Eicher Motors", "Hero MotoCorp"],
-  "Energy": ["Reliance Industries", "NTPC", "ONGC", "Power Grid", "Coal India"],
-  "Defence": ["Hindustan Aeronautics", "Bharat Electronics", "Mazagon Dock Shipbuilders", "Bharat Dynamics"]
+  "Banking": [
+    {
+      "name": "HDFC Bank",
+      "domain": "hdfcbank.com"
+    },
+    {
+      "name": "ICICI Bank",
+      "domain": "icicibank.com"
+    },
+    {
+      "name": "State Bank of India",
+      "domain": "sbi.co.in"
+    },
+    {
+      "name": "Axis Bank",
+      "domain": "axisbank.com"
+    },
+    {
+      "name": "Kotak Mahindra Bank",
+      "domain": "kotak.com"
+    }
+  ],
+  "IT": [
+    {
+      "name": "TCS",
+      "domain": "tcs.com"
+    },
+    {
+      "name": "Infosys",
+      "domain": "infosys.com"
+    },
+    {
+      "name": "HCLTech",
+      "domain": "hcltech.com"
+    },
+    {
+      "name": "Wipro",
+      "domain": "wipro.com"
+    },
+    {
+      "name": "Tech Mahindra",
+      "domain": "techmahindra.com"
+    }
+  ],
+  "Pharma": [
+    {
+      "name": "Sun Pharma",
+      "domain": "sunpharma.com"
+    },
+    {
+      "name": "Dr. Reddy's Laboratories",
+      "domain": "drreddys.com"
+    },
+    {
+      "name": "Cipla",
+      "domain": "cipla.com"
+    },
+    {
+      "name": "Divi's Laboratories",
+      "domain": "divislabs.com"
+    },
+    {
+      "name": "Apollo Hospitals",
+      "domain": "apollohospitals.com"
+    }
+  ],
+  "Consumption": [
+    {
+      "name": "Hindustan Unilever",
+      "domain": "hul.co.in"
+    },
+    {
+      "name": "ITC",
+      "domain": "itcportal.com"
+    },
+    {
+      "name": "Nestle India",
+      "domain": "nestle.in"
+    },
+    {
+      "name": "Titan Company",
+      "domain": "titancompany.in"
+    },
+    {
+      "name": "Britannia Industries",
+      "domain": "britannia.co.in"
+    }
+  ],
+  "Infrastructure": [
+    {
+      "name": "Larsen & Toubro",
+      "domain": "larsentoubro.com"
+    },
+    {
+      "name": "UltraTech Cement",
+      "domain": "ultratechcement.com"
+    },
+    {
+      "name": "NTPC",
+      "domain": "ntpc.co.in"
+    },
+    {
+      "name": "Power Grid",
+      "domain": "powergrid.in"
+    },
+    {
+      "name": "Adani Ports",
+      "domain": "adaniports.com"
+    }
+  ],
+  "Auto": [
+    {
+      "name": "Maruti Suzuki",
+      "domain": "marutisuzuki.com"
+    },
+    {
+      "name": "Mahindra & Mahindra",
+      "domain": "mahindra.com"
+    },
+    {
+      "name": "Bajaj Auto",
+      "domain": "bajajauto.com"
+    },
+    {
+      "name": "Eicher Motors",
+      "domain": "eichermotors.com"
+    },
+    {
+      "name": "Hero MotoCorp",
+      "domain": "heromotocorp.com"
+    }
+  ],
+  "Energy": [
+    {
+      "name": "Reliance Industries",
+      "domain": "ril.com"
+    },
+    {
+      "name": "NTPC",
+      "domain": "ntpc.co.in"
+    },
+    {
+      "name": "ONGC",
+      "domain": "ongcindia.com"
+    },
+    {
+      "name": "Power Grid",
+      "domain": "powergrid.in"
+    },
+    {
+      "name": "Coal India",
+      "domain": "coalindia.in"
+    }
+  ],
+  "Defence": [
+    {
+      "name": "Hindustan Aeronautics",
+      "domain": "hal-india.co.in"
+    },
+    {
+      "name": "Bharat Electronics",
+      "domain": "bel-india.in"
+    },
+    {
+      "name": "Mazagon Dock Shipbuilders",
+      "domain": "mazagondock.in"
+    },
+    {
+      "name": "Bharat Dynamics",
+      "domain": "bdl-india.in"
+    }
+  ]
 }

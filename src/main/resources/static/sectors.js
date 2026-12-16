@@ -20,7 +20,7 @@ function show() {
   const list = sectors
     .filter(s => !$("gainers").checked || s[key] > 0)
     .filter(s => !query || s.sector.toLowerCase().includes(query) ||
-      (companies[s.sector] || []).some(c => c.toLowerCase().includes(query)))
+      (companies[s.sector] || []).some(c => c.name.toLowerCase().includes(query)))
     .sort((a, b) => dir * (a[key] - b[key]));
 
   $("count").textContent = `Showing ${list.length} of ${sectors.length} sectors, ranked by ${labels[key]}`;
@@ -61,12 +61,7 @@ function show() {
     if (names.length) {
       const tags = document.createElement("div");
       tags.className = "tags";
-      names.forEach(c => {
-        const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = c;
-        tags.append(tag);
-      });
+      names.forEach(c => tags.append(companyTag(c)));
       card.append(tags);
     }
     $("cards").append(card);

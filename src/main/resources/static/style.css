@@ -143,3 +143,29 @@ dialog::backdrop { background: #00000066; }
 .dlg-head h2 { margin: 0; }
 .icon-btn { width: auto; padding: 4px 10px; background: transparent; color: var(--text); font-size: 20px; line-height: 1; }
 .secondary { background: transparent; color: var(--chip-text); border: 1px solid var(--input-border); margin-top: 8px; }
+
+/* Number boxes: no tiny up/down arrows, use the big - and + buttons instead */
+input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.field { margin-bottom: 14px; }
+.field > label { display: block; margin-bottom: 4px; }
+.stepper { display: flex; align-items: stretch; gap: 6px; }
+.stepper input { margin-top: 0; text-align: center; flex: 1; min-width: 0; }
+.step-btn { width: 44px; flex: none; padding: 0; font-size: 22px; line-height: 1; background: var(--soft); color: var(--heading); border: 1px solid var(--border); touch-action: manipulation; user-select: none; }
+.step-btn:active { transform: scale(.94); }
+.slider { width: 100%; margin-top: 10px; padding: 0; border: 0; accent-color: var(--accent); }
+.hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.linkbtn { width: auto; padding: 4px 10px; margin-left: 6px; font-size: 13px; background: transparent; color: var(--accent); border: 1px solid var(--input-border); border-radius: 14px; }
+
+#chart { width: 100%; height: auto; display: block; touch-action: pan-y; }
+#chart .grid { stroke: var(--border); stroke-width: 1; }
+#chart text { fill: var(--muted); font-size: 11px; }
+#chart .value-area { fill: var(--accent); opacity: .2; }
+#chart .value-line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+#chart .invested-line { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
+#chart .cursor { stroke: var(--muted); stroke-width: 1; }
+#chart .dot-value { fill: var(--accent); }
+#chart .dot-invested { fill: var(--muted); }
+.chart-tip { min-height: 44px; font-size: 14px; background: var(--note-bg); border-radius: 8px; padding: 8px 12px; }
+.legend-line { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin-bottom: 6px; }

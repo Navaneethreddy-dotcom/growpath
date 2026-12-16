@@ -48,12 +48,42 @@ async function makePlan() {
     if (request !== latest) return; // ignore an older reply
     $("message").textContent = "";
     current = { buckets, body };
+    savePlan(body, buckets);
     pinned = -1;
     draw();
   } catch {
     $("result").hidden = true;
     $("message").textContent = "Could not make a plan. Check that the app is running.";
   }
+}
+
+// Remember the plan so the SIP page can use it, and so the planner shows it again when you come back
+function savePlan(body, buckets) {
+  const sip = buckets.find(b => b.name.startsWith("SIP"));
+  try {
+    localStorage.setItem("growpath-plan", JSON.stringify({
+      age: body.age, risk: body.risk, years: body.years, amount: body.amount,
+      mode, sip: sip ? sip.amount : 0
+    }));
+  } catch (e) { /* storage blocked: the plan still works */ }
+}
+
+function setMode(next) {
+  mode = next;
+  document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === next));
+  $("amountLabel").textContent = next === "monthly" ? "Monthly investment (₹)" : "Investment amount (₹)";
+}
+
+function restorePlan() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("growpath-plan"));
+    if (!saved || !Number.isFinite(saved.age) || !Number.isFinite(saved.years) || !Number.isFinite(saved.amount)) return;
+    $("age").value = saved.age;
+    $("years").value = saved.years;
+    $("amount").value = saved.amount.toLocaleString("en-IN");
+    if (["LOW", "MEDIUM", "HIGH"].includes(saved.risk)) $("risk").value = saved.risk;
+    setMode(saved.mode === "monthly" ? "monthly" : "lump");
+  } catch (e) { /* nothing saved yet */ }
 }
 
 function draw() {
@@ -157,8 +187,7 @@ document.querySelectorAll("[data-amount]").forEach(button =>
 
 document.querySelectorAll("[data-mode]").forEach(button =>
   button.addEventListener("click", () => {
-    mode = button.dataset.mode;
-    document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b === button));
+    setMode(button.dataset.mode);
     makePlan();
   }));
 
@@ -170,6 +199,8 @@ $("quizForm").addEventListener("submit", e => {
   $("quiz").close();
   makePlan();
 });
+$("quiz").addEventListener("click", e => { if (e.target === $("quiz")) $("quiz").close(); }); // click outside the box
+$("quiz").addEventListener("close", () => { if (location.hash === "#quiz") history.replaceState(null, "", location.pathname); });
 document.querySelectorAll('a[href="index.html#quiz"]').forEach(link =>
   link.addEventListener("click", e => { e.preventDefault(); $("quiz").showModal(); }));
 
@@ -193,12 +224,7 @@ Promise.all([
       card.innerHTML = `<h2>${s.sector}</h2><p>1 month ${change(s.month1)}</p><p>6 months ${change(s.month6)}</p><p>1 year ${change(s.year1)}</p>`;
       const tags = document.createElement("div");
       tags.className = "tags";
-      (info[s.sector] || []).slice(0, 3).forEach(c => {
-        const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = c;
-        tags.append(tag);
-      });
+      (info[s.sector] || []).slice(0, 3).forEach(c => tags.append(companyTag(c)));
       card.append(tags);
       $("sectors").append(card);
     });
@@ -206,4 +232,5 @@ Promise.all([
   .catch(() => { $("sectorSub").textContent = ""; $("sectors").textContent = "Could not load sectors."; });
 
 if (location.hash === "#quiz") $("quiz").showModal();
+restorePlan();
 makePlan();

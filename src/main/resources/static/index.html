@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GrowPath</title>
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -27,7 +27,14 @@
 
     <form id="planForm" class="card controls" novalidate>
       <div class="triple">
-        <label>Your age <input id="age" type="number" min="18" max="80" value="25" inputmode="numeric" /></label>
+        <div class="field">
+          <label for="age">Your age</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease age">−</button>
+            <input id="age" type="number" min="18" max="80" step="1" value="25" inputmode="numeric" />
+            <button type="button" class="step-btn" data-dir="1" aria-label="Increase age">+</button>
+          </div>
+        </div>
         <label>Risk
           <select id="risk">
             <option value="LOW">Low</option>
@@ -35,10 +42,17 @@
             <option value="HIGH">High</option>
           </select>
         </label>
-        <label>Years <input id="years" type="number" min="1" max="40" value="10" inputmode="numeric" /></label>
+        <div class="field">
+          <label for="years">Years</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease years">−</button>
+            <input id="years" type="number" min="1" max="40" step="1" value="10" inputmode="numeric" />
+            <button type="button" class="step-btn" data-dir="1" aria-label="Increase years">+</button>
+          </div>
+        </div>
       </div>
       <div>
-        <label for="amount">Investment amount (₹)</label>
+        <label for="amount" id="amountLabel">Investment amount (₹)</label>
         <input id="amount" class="big" inputmode="numeric" value="5,00,000" />
         <div class="chips">
           <button type="button" data-amount="50000">₹50,000</button>
@@ -70,6 +84,7 @@
         <h2>Allocation Breakdown &amp; Strategy</h2>
         <div id="rows"></div>
         <p id="why" class="why"></p>
+        <p><a href="sip.html">See how your SIP share could grow →</a></p>
       </section>
     </div>
 
@@ -82,7 +97,7 @@
 
   <dialog id="quiz">
     <form id="quizForm">
-      <div class="dlg-head"><h2>Risk Profile</h2><button type="button" id="quizClose" class="icon-btn" aria-label="Close">✕</button></div>
+      <div class="dlg-head"><h2>Risk Profile</h2><button type="button" id="quizClose" class="icon-btn" aria-label="Close" onclick="leaveQuiz()">✕</button></div>
       <label>If your investment fell 20%, you would
         <select name="q1"><option value="1">Sell it</option><option value="2">Wait</option><option value="3">Buy more</option></select>
       </label>
@@ -93,11 +108,30 @@
         <select name="q3"><option value="1">Safety first</option><option value="2">Balance of safety and growth</option><option value="3">Maximum growth</option></select>
       </label>
       <button type="submit">Use my risk level</button>
-      <button type="button" id="quizBack" class="secondary">← Back to planner</button>
+      <button type="button" id="quizBack" class="secondary" onclick="leaveQuiz()">← Back</button>
     </form>
   </dialog>
 
   <script src="companies.js"></script>
-  <script src="app.js"></script>
+  <script>
+    // Works even if app.js fails to load. If the quiz was opened from another page, go back to that page.
+    var cameFromOtherPage = (function () {
+      try {
+        var ref = new URL(document.referrer);
+        return location.hash === "#quiz" && ref.origin === location.origin && ref.pathname !== location.pathname;
+      } catch (e) { return false; }
+    })();
+    function leaveQuiz() {
+      var dialog = document.getElementById("quiz");
+      if (cameFromOtherPage) {
+        history.back();
+        setTimeout(function () { dialog.close(); }, 400); // if going back is not possible, just close
+      } else {
+        dialog.close();
+      }
+    }
+  </script>
+  <script src="stepper.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
