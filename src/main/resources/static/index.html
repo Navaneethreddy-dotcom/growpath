@@ -82,7 +82,7 @@
 
   <dialog id="quiz">
     <form id="quizForm">
-      <h2>Risk Profile</h2>
+      <div class="dlg-head"><h2>Risk Profile</h2><button type="button" id="quizClose" class="icon-btn" aria-label="Close">✕</button></div>
       <label>If your investment fell 20%, you would
         <select name="q1"><option value="1">Sell it</option><option value="2">Wait</option><option value="3">Buy more</option></select>
       </label>
@@ -93,9 +93,11 @@
         <select name="q3"><option value="1">Safety first</option><option value="2">Balance of safety and growth</option><option value="3">Maximum growth</option></select>
       </label>
       <button type="submit">Use my risk level</button>
+      <button type="button" id="quizBack" class="secondary">← Back to planner</button>
     </form>
   </dialog>
 
+  <script src="companies.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -128,3 +128,18 @@ dialog::backdrop { background: #00000066; }
 @media (min-width: 900px) {
   .filters { grid-template-columns: 1fr 1fr 1.4fr auto; align-items: end; }
 }
+.tag { display: inline-flex; align-items: center; gap: 6px; }
+.logo-img { width: 18px; height: 18px; border-radius: 4px; background: #fff; padding: 1px; object-fit: contain; }
+.logo-badge { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--bg); font-size: 9px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+
+.results { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.results[hidden] { display: none; }
+.stat small { display: block; color: var(--muted); }
+.stat strong { font-size: 24px; color: var(--heading); }
+.stat strong.up { color: var(--up); }
+@media (min-width: 700px) { .results { grid-template-columns: repeat(3, 1fr); } }
+
+.dlg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.dlg-head h2 { margin: 0; }
+.icon-btn { width: auto; padding: 4px 10px; background: transparent; color: var(--text); font-size: 20px; line-height: 1; }
+.secondary { background: transparent; color: var(--chip-text); border: 1px solid var(--input-border); margin-top: 8px; }

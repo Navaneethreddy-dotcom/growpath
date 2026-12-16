@@ -25,14 +25,20 @@
     <h1>SIP Compounder</h1>
     <p class="sub">See how a monthly investment could grow</p>
 
-    <form id="sipForm" class="card">
-      <label>Monthly amount (₹) <input id="monthly" type="number" min="100" max="1000000" value="5000" required /></label>
-      <label>Years <input id="years" type="number" min="1" max="40" value="10" required /></label>
-      <label>Assumed yearly return (%) <input id="rate" type="number" min="1" max="30" step="0.1" value="10" required /></label>
+    <form id="sipForm" class="card" novalidate>
+      <label>Monthly amount (₹) <input id="monthly" type="number" min="100" max="1000000" value="5000" inputmode="numeric" /></label>
+      <label>Years <input id="years" type="number" min="1" max="40" value="10" inputmode="numeric" /></label>
+      <label>Assumed yearly return (%) <input id="rate" type="number" min="1" max="30" step="0.1" value="10" inputmode="decimal" /></label>
       <button type="submit">Calculate</button>
     </form>
 
-    <p id="output" class="card" hidden></p>
+    <p id="sipMessage" role="alert"></p>
+
+    <div id="output" class="card results" hidden>
+      <div class="stat"><small>You invest</small><strong id="rInvested"></strong></div>
+      <div class="stat"><small>Estimated gain</small><strong id="rGain" class="up"></strong></div>
+      <div class="stat"><small>Could become</small><strong id="rValue"></strong></div>
+    </div>
     <p class="note">Returns are assumed, not guaranteed. Educational only.</p>
   </main>
   <script src="sip.js"></script>
