@@ -46,17 +46,43 @@ $("niftyReset").addEventListener("click", () => {
   calculateSoon();
 });
 
+// ---- Rupee examples under the percentage boxes, for people who find % confusing ----
+function showMoneyExamples() {
+  const rate = Number($("rate").value);
+  const stepUp = Number($("stepUp").value || 0);
+  const monthly = parse($("monthly").value);
+  const years = Number($("years").value);
+
+  $("rateMoney").textContent = rate >= 1 && rate <= 30
+    ? `In rupees: ₹1,00,000 grows to ${rupees(100000 * (1 + rate / 100))} in one year, a gain of ${rupees(100000 * rate / 100)}.`
+    : "";
+
+  if (!(stepUp >= 0 && stepUp <= 50) || monthly < 100) { $("stepMoney").textContent = ""; return; }
+  if (stepUp === 0) {
+    $("stepMoney").textContent = `In rupees: you pay ${rupees(monthly)} every month, all years. With 10%, it would be ${rupees(monthly)} now and ${rupees(monthly * 1.1)} next year.`;
+    return;
+  }
+  const pay = k => rupees(monthly * Math.pow(1 + stepUp / 100, k));
+  const shown = Math.min(years, 3);
+  const parts = [];
+  for (let k = 0; k < shown; k++) parts.push(`year ${k + 1}: ${pay(k)}`);
+  if (years > shown) parts.push(`... year ${years}: ${pay(years - 1)}`);
+  $("stepMoney").textContent = `In rupees, your monthly SIP is ${parts.join(", ")}.`;
+}
+
 // ---- Calculate (the server does the sums, the chart repeats them year by year) ----
 async function calculate() {
   const request = ++latest;
   const monthly = parse($("monthly").value);
   const years = Number($("years").value);
   const rate = Number($("rate").value);
+  const stepUp = Number($("stepUp").value || 0);
 
   const problems = [];
   if (!Number.isInteger(monthly) || monthly < 100 || monthly > 1000000) problems.push("monthly amount ₹100 to ₹10,00,000");
   if (!Number.isInteger(years) || years < 1 || years > 40) problems.push("years 1 to 40");
   if (!(rate >= 1 && rate <= 30)) problems.push("return 1% to 30%");
+  if (!(stepUp >= 0 && stepUp <= 50)) problems.push("step-up 0% to 50%");
   if (problems.length) {
     $("output").hidden = true;
     $("chartCard").hidden = true;
@@ -68,7 +94,7 @@ async function calculate() {
     const response = await fetch("/api/sip", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ monthly, years, rate })
+      body: JSON.stringify({ monthly, years, rate, stepUp })
     });
     if (!response.ok) throw new Error("Server replied " + response.status);
     const r = await response.json();
@@ -78,7 +104,7 @@ async function calculate() {
     $("rGain").textContent = rupees(r.gain);
     $("rValue").textContent = rupees(r.value);
     $("output").hidden = false;
-    drawChart(monthly, years, rate);
+    drawChart(monthly, years, rate, stepUp);
   } catch (error) {
     $("output").hidden = true;
     $("chartCard").hidden = true;
@@ -87,6 +113,7 @@ async function calculate() {
 }
 
 function calculateSoon() {
+  showMoneyExamples();
   clearTimeout(timer);
   timer = setTimeout(calculate, 150);
 }
@@ -94,10 +121,19 @@ $("sipForm").addEventListener("input", calculateSoon);
 $("sipForm").addEventListener("submit", e => e.preventDefault());
 
 // ---- Chart ----
-function futureValue(monthly, rate, months) {
-  if (months === 0) return 0;
-  const i = rate / 12 / 100;
-  return monthly * (Math.pow(1 + i, months) - 1) / i * (1 + i);
+// Year-by-year totals, using the same month-by-month steps as the server
+function series(monthly, rate, stepUp, years) {
+  const i = Math.pow(1 + rate / 100, 1 / 12) - 1; // true yearly rate, same as the server
+  const growth = 1 + stepUp / 100;
+  const rows = [{ y: 0, invested: 0, value: 0 }];
+  let balance = 0, invested = 0;
+  for (let m = 0; m < years * 12; m++) {
+    const payment = monthly * Math.pow(growth, Math.floor(m / 12));
+    invested += payment;
+    balance = (balance + payment) * (1 + i);
+    if ((m + 1) % 12 === 0) rows.push({ y: (m + 1) / 12, invested, value: balance });
+  }
+  return rows;
 }
 
 function compact(n) {
@@ -113,13 +149,10 @@ function el(name, attrs) {
   return node;
 }
 
-function drawChart(monthly, years, rate) {
+function drawChart(monthly, years, rate, stepUp) {
   const W = 640, H = 300, L = 62, R = 14, T = 14, B = 30;
   const pw = W - L - R, ph = H - T - B;
-  const rows = [];
-  for (let y = 0; y <= years; y++) {
-    rows.push({ y, invested: monthly * 12 * y, value: futureValue(monthly, rate, 12 * y) });
-  }
+  const rows = series(monthly, rate, stepUp, years);
   const max = rows[rows.length - 1].value || 1;
   const x = y => L + (years === 0 ? 0 : (y / years) * pw);
   const yy = v => T + ph - (v / max) * ph;
@@ -160,7 +193,8 @@ function drawChart(monthly, years, rate) {
     dotValue.setAttribute("cy", yy(r.value));
     dotInvested.setAttribute("cx", x(year));
     dotInvested.setAttribute("cy", yy(r.invested));
-    $("chartTip").textContent = `After ${year} ${year === 1 ? "year" : "years"}: invested ${rupees(r.invested)}, value ${rupees(r.value)}, gain ${rupees(r.value - r.invested)}.`;
+    const invested = Math.round(r.invested), value = Math.round(r.value);
+    $("chartTip").textContent = `After ${year} ${year === 1 ? "year" : "years"}: invested ${rupees(invested)}, value ${rupees(value)}, gain ${rupees(value - invested)}.`;
   }
 
   svg.onpointermove = e => {
@@ -174,4 +208,5 @@ function drawChart(monthly, years, rate) {
 }
 
 setStartValues();
+showMoneyExamples();
 calculate();

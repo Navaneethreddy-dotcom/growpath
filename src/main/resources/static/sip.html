@@ -55,8 +55,20 @@
             <input id="rate" type="number" min="1" max="30" step="1" value="12" inputmode="decimal" />
             <button type="button" class="step-btn" data-dir="1" aria-label="Increase return by 1">+</button>
           </div>
-          <p class="hint">Starts at 12%, a rough long-run Nifty 50 average. Each click changes it by 1%.
+          <p id="rateMoney" class="money"></p>
+          <p class="hint">CAGR means the average growth per year. It starts at 12%, a rough long-run Nifty 50 average. Each click changes it by 1%.
             <button type="button" id="niftyReset" class="linkbtn">Reset to 12%</button></p>
+        </div>
+
+        <div class="field">
+          <label for="stepUp">Yearly step-up (%)</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease step-up by 1">−</button>
+            <input id="stepUp" type="number" min="0" max="50" step="1" value="0" inputmode="decimal" />
+            <button type="button" class="step-btn" data-dir="1" aria-label="Increase step-up by 1">+</button>
+          </div>
+          <p id="stepMoney" class="money"></p>
+          <p class="hint">Raise your monthly SIP by this % at the start of every year, for example as your income grows. 0 means the same amount every year. Each click changes it by 1%.</p>
         </div>
       </form>
 

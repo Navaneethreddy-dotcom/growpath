@@ -82,7 +82,7 @@ nav a.active { background: var(--nav-active-bg); color: var(--nav-active-text); 
 
 .controls, .layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
 .triple { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-content: start; }
-.triple label:nth-child(2) { order: 3; grid-column: 1 / -1; }
+.triple > :nth-child(2) { order: 3; grid-column: 1 / -1; }
 .big { font-size: 22px; font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .chips button { width: auto; padding: 6px 12px; background: var(--card); color: var(--chip-text); border: 1px solid var(--input-border); border-radius: 20px; font-size: 14px; }
@@ -169,3 +169,10 @@ input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner
 #chart .dot-invested { fill: var(--muted); }
 .chart-tip { min-height: 44px; font-size: 14px; background: var(--note-bg); border-radius: 8px; padding: 8px 12px; }
 .legend-line { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+
+.money { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: var(--heading); }
+.money:empty { display: none; }
+
+.chips button.active { background: var(--soft); border-color: var(--accent); color: var(--heading); font-weight: 600; }
+.empty { text-align: center; padding: 36px 20px; }
+.empty p { color: var(--muted); max-width: 440px; margin: 8px auto 0; }

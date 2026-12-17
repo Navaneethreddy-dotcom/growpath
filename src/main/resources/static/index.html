@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GrowPath</title>
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <header class="topbar">
@@ -29,47 +29,43 @@
       <div class="triple">
         <div class="field">
           <label for="age">Your age</label>
-          <div class="stepper">
-            <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease age">−</button>
-            <input id="age" type="number" min="18" max="80" step="1" value="25" inputmode="numeric" />
-            <button type="button" class="step-btn" data-dir="1" aria-label="Increase age">+</button>
-          </div>
+          <input id="age" type="number" min="18" max="80" step="1" placeholder="e.g. 25" inputmode="numeric" />
         </div>
-        <label>Risk
+        <div class="field">
+          <label for="risk">Risk level</label>
           <select id="risk">
+            <option value="" selected disabled>Choose your risk level</option>
             <option value="LOW">Low</option>
-            <option value="MEDIUM" selected>Medium</option>
+            <option value="MEDIUM">Medium</option>
             <option value="HIGH">High</option>
           </select>
-        </label>
+          <p class="hint">Not sure? <a href="index.html#quiz">Take the 3-question quiz</a></p>
+        </div>
         <div class="field">
           <label for="years">Years</label>
-          <div class="stepper">
-            <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease years">−</button>
-            <input id="years" type="number" min="1" max="40" step="1" value="10" inputmode="numeric" />
-            <button type="button" class="step-btn" data-dir="1" aria-label="Increase years">+</button>
-          </div>
+          <input id="years" type="number" min="1" max="40" step="1" placeholder="e.g. 10" inputmode="numeric" />
         </div>
       </div>
       <div>
-        <label for="amount" id="amountLabel">Investment amount (₹)</label>
-        <input id="amount" class="big" inputmode="numeric" value="5,00,000" />
-        <div class="chips">
-          <button type="button" data-amount="50000">₹50,000</button>
-          <button type="button" data-amount="100000">₹1,00,000</button>
-          <button type="button" data-amount="500000">₹5,00,000</button>
-          <button type="button" data-amount="1000000">₹10,00,000</button>
-        </div>
+        <label for="amount" id="amountLabel">Monthly investment (₹)</label>
+        <input id="amount" class="big" inputmode="numeric" placeholder="e.g. 5,000" autocomplete="off" />
+        <div id="chips" class="chips"></div>
       </div>
       <div>
         <div class="toggle">
-          <button type="button" data-mode="monthly">Monthly SIP</button>
-          <button type="button" data-mode="lump" class="active">Lump Sum</button>
+          <button type="button" data-mode="monthly" class="active">Monthly SIP</button>
+          <button type="button" data-mode="lump">Lump Sum</button>
         </div>
-        <button type="submit">⚡ Generate Smart Plan</button>
+        <button type="submit" id="planBtn">⚡ Generate Smart Plan</button>
+        <p id="liveNote" class="hint" hidden>Your plan now updates as you change things.</p>
       </div>
     </form>
     <p id="message" role="alert"></p>
+
+    <div id="emptyPlan" class="card empty">
+      <h2>Your plan will appear here</h2>
+      <p>Enter your age, how many years you want to invest, and how much. Then press <strong>Generate Smart Plan</strong>.</p>
+    </div>
 
     <div id="result" class="layout" hidden>
       <section class="card">
@@ -131,7 +127,6 @@
       }
     }
   </script>
-  <script src="stepper.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

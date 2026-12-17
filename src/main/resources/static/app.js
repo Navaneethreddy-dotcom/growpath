@@ -14,29 +14,39 @@ const info = {
   "Cash": ["#9ca3af", "Ready money for emergencies"]
 };
 
-let mode = "lump";
+let mode = "monthly";
+let generated = false; // the plan is shown only after the button is pressed once
+const chipSets = { monthly: [1000, 2000, 5000, 10000], lump: [10000, 50000, 100000, 500000] };
 let timer;
 let latest = 0;
 let current = null; // { buckets, body }
 let pinned = -1;    // slice kept highlighted by a click
 
-async function makePlan() {
-  const request = ++latest;
-  const age = Number($("age").value);
-  const years = Number($("years").value);
-  const amount = amountValue();
-
+// Reads the boxes and lists what is missing or out of range, in simple words
+function readInputs() {
   const problems = [];
-  if (!Number.isInteger(age) || age < 18 || age > 80) problems.push("age 18 to 80");
-  if (!Number.isInteger(years) || years < 1 || years > 40) problems.push("years 1 to 40");
-  if (amount < 1000 || amount > 100000000) problems.push("amount ₹1,000 to ₹10,00,00,000");
-  if (problems.length) {
-    $("result").hidden = true;
-    $("message").textContent = "Please enter: " + problems.join(", ") + ".";
-    return;
-  }
+  const ageText = $("age").value.trim(), yearsText = $("years").value.trim();
+  const age = Number(ageText), years = Number(yearsText), amount = amountValue();
 
-  const body = { age, amount, risk: $("risk").value, years };
+  if (ageText === "") problems.push("your age");
+  else if (!Number.isInteger(age) || age < 18 || age > 80) problems.push("an age from 18 to 80");
+  if (yearsText === "") problems.push("how many years");
+  else if (!Number.isInteger(years) || years < 1 || years > 40) problems.push("years from 1 to 40");
+  if (!amount) problems.push("an amount");
+  else if (amount < 1000 || amount > 100000000) problems.push("an amount from ₹1,000 to ₹10,00,00,000");
+  if (!$("risk").value) problems.push("your risk level");
+
+  return { body: { age, amount, risk: $("risk").value, years }, problems };
+}
+
+const missingText = problems => "Please enter: " + problems.join(", ") + ".";
+
+async function makePlan() {
+  if (!generated) return;
+  const { body, problems } = readInputs();
+  if (problems.length) return; // still typing: keep the last plan on screen, say nothing
+  const request = ++latest;
+
   try {
     const response = await fetch("/api/plan", {
       method: "POST",
@@ -47,6 +57,8 @@ async function makePlan() {
     const buckets = await response.json();
     if (request !== latest) return; // ignore an older reply
     $("message").textContent = "";
+    $("emptyPlan").hidden = true;
+    $("planBtn").textContent = "↻ Refresh plan";
     current = { buckets, body };
     savePlan(body, buckets);
     pinned = -1;
@@ -71,19 +83,22 @@ function savePlan(body, buckets) {
 function setMode(next) {
   mode = next;
   document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === next));
-  $("amountLabel").textContent = next === "monthly" ? "Monthly investment (₹)" : "Investment amount (₹)";
+  $("amountLabel").textContent = next === "monthly" ? "Monthly investment (₹)" : "One-time amount (₹)";
+  renderChips();
 }
 
-function restorePlan() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("growpath-plan"));
-    if (!saved || !Number.isFinite(saved.age) || !Number.isFinite(saved.years) || !Number.isFinite(saved.amount)) return;
-    $("age").value = saved.age;
-    $("years").value = saved.years;
-    $("amount").value = saved.amount.toLocaleString("en-IN");
-    if (["LOW", "MEDIUM", "HIGH"].includes(saved.risk)) $("risk").value = saved.risk;
-    setMode(saved.mode === "monthly" ? "monthly" : "lump");
-  } catch (e) { /* nothing saved yet */ }
+// Quick amount buttons that suit the mode; the one matching the box is highlighted
+function renderChips() {
+  const box = $("chips");
+  box.replaceChildren();
+  chipSets[mode].forEach(n => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.amount = n;
+    button.textContent = rupees(n);
+    button.classList.toggle("active", n === amountValue());
+    box.append(button);
+  });
 }
 
 function draw() {
@@ -167,28 +182,45 @@ function indexOf(event) {
   });
 });
 
-function planSoon() {
-  clearTimeout(timer);
-  timer = setTimeout(makePlan, 300);
+// Coming back from another page: refill the boxes and show the saved plan
+function restorePlan() {
+  try {
+    const s = JSON.parse(localStorage.getItem("growpath-plan"));
+    if (!s || !s.age || !s.years || !s.amount || !s.risk) return;
+    $("age").value = s.age;
+    $("years").value = s.years;
+    $("risk").value = s.risk;
+    setMode(s.mode === "lump" ? "lump" : "monthly");
+    $("amount").value = Number(s.amount).toLocaleString("en-IN");
+    renderChips();
+    generated = true;
+    makePlan();
+  } catch (e) { /* nothing saved: start empty */ }
 }
 
-$("planForm").addEventListener("submit", e => { e.preventDefault(); makePlan(); });
-$("planForm").addEventListener("input", planSoon);
+$("planForm").addEventListener("submit", e => {
+  e.preventDefault();
+  generated = true;
+  const { problems } = readInputs();
+  $("message").textContent = problems.length ? missingText(problems) : "";
+  makePlan();
+});
+$("amount").addEventListener("input", renderChips);
 $("amount").addEventListener("change", () => {
   const n = amountValue();
   if (n) $("amount").value = n.toLocaleString("en-IN");
 });
 
-document.querySelectorAll("[data-amount]").forEach(button =>
-  button.addEventListener("click", () => {
-    $("amount").value = Number(button.dataset.amount).toLocaleString("en-IN");
-    makePlan();
-  }));
+$("chips").addEventListener("click", e => {
+  const button = e.target.closest("[data-amount]");
+  if (!button) return;
+  $("amount").value = Number(button.dataset.amount).toLocaleString("en-IN");
+  renderChips();
+});
 
 document.querySelectorAll("[data-mode]").forEach(button =>
   button.addEventListener("click", () => {
     setMode(button.dataset.mode);
-    makePlan();
   }));
 
 $("quizForm").addEventListener("submit", e => {
@@ -197,7 +229,6 @@ $("quizForm").addEventListener("submit", e => {
   for (const value of new FormData(e.target).values()) score += Number(value);
   $("risk").value = score <= 4 ? "LOW" : score <= 7 ? "MEDIUM" : "HIGH";
   $("quiz").close();
-  makePlan();
 });
 $("quiz").addEventListener("click", e => { if (e.target === $("quiz")) $("quiz").close(); }); // click outside the box
 $("quiz").addEventListener("close", () => { if (location.hash === "#quiz") history.replaceState(null, "", location.pathname); });
@@ -232,5 +263,5 @@ Promise.all([
   .catch(() => { $("sectorSub").textContent = ""; $("sectors").textContent = "Could not load sectors."; });
 
 if (location.hash === "#quiz") $("quiz").showModal();
-restorePlan();
-makePlan();
+setMode(mode);
+restorePlan(); // first visit: empty boxes; coming back: your last plan
