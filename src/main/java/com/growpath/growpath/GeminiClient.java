@@ -4,10 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 import tools.jackson.databind.json.JsonMapper;
@@ -20,16 +23,23 @@ public class GeminiClient {
     public record Message(String role, String text) {
     }
 
+    private static final Logger log = LoggerFactory.getLogger(GeminiClient.class);
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
     private final RestClient client;
     private final String apiKey;
-    private final String model;
+    private final List<String> models = new ArrayList<>();
 
     public GeminiClient(@Value("${growpath.gemini.api-key:}") String apiKey,
-            @Value("${growpath.gemini.model:gemini-3.8-flash}") String model) {
+            @Value("${growpath.gemini.model:gemini-3.8-flash}") String model,
+            @Value("${growpath.gemini.fallback-models:gemini-flash-latest,gemini-flash-lite-latest}") String fallbacks) {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
-        this.model = model;
+        this.models.add(model.trim());
+        for (String name : fallbacks.split(",")) {
+            if (!name.isBlank() && !models.contains(name.trim())) {
+                models.add(name.trim());
+            }
+        }
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(10_000);
         factory.setReadTimeout(40_000);
@@ -53,31 +63,50 @@ public class GeminiClient {
                 "contents", contents,
                 "generationConfig", Map.of("maxOutputTokens", 1500, "temperature", 0.4));
 
-        // Google's servers are sometimes busy (HTTP 503): wait a moment and try again, up to 3 times
-        RestClientResponseException last = null;
-        for (int attempt = 1; attempt <= 3; attempt++) {
-            try {
-                return text(call(body));
-            } catch (RestClientResponseException e) {
-                int status = e.getStatusCode().value();
-                if (status != 503 && status != 500) {
-                    throw e;
-                }
-                last = e;
+        // Try the main model first. If Google says it is busy (503), missing (404) or over its limit (429),
+        // or the reply cannot be read, wait a moment, retry once, then move on to the next model.
+        RuntimeException last = null;
+        for (String model : models) {
+            for (int attempt = 1; attempt <= 2; attempt++) {
                 try {
-                    Thread.sleep(1500L * attempt);
+                    String answer = text(call(model, body));
+                    log.info("Gemini answered using {}", model);
+                    return answer;
+                } catch (RestClientResponseException e) {
+                    int status = e.getStatusCode().value();
+                    log.warn("Gemini model {} returned HTTP {} (try {})", model, status, attempt);
+                    if (status != 503 && status != 500 && status != 404 && status != 429) {
+                        throw e; // a wrong key or bad request will not get better with another model
+                    }
+                    last = e;
+                    if (status == 404 || status == 429) {
+                        break; // go straight to the next model
+                    }
+                } catch (RestClientException e) {
+                    last = new IllegalStateException("Reading Gemini's reply failed: " + rootMessage(e), e);
+                    log.warn("Gemini model {} failed: {} (try {})", model, rootMessage(e), attempt);
+                }
+                try {
+                    Thread.sleep(1200L);
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
-                    throw e;
+                    throw last;
                 }
             }
         }
         throw last;
     }
 
+    private static String rootMessage(Throwable t) {
+        while (t.getCause() != null && t.getCause() != t) {
+            t = t.getCause();
+        }
+        return t.getClass().getSimpleName() + ": " + t.getMessage();
+    }
+
     /** Reads the reply as plain text (Google may label it with an odd content type) and parses the JSON. */
     @SuppressWarnings("unchecked")
-    private Map<String, Object> call(Map<String, Object> body) {
+    private Map<String, Object> call(String model, Map<String, Object> body) {
         String raw = client.post()
                 .uri("/models/{model}:generateContent", model)
                 .header("x-goog-api-key", apiKey)
