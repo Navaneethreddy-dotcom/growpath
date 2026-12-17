@@ -1,1 +1,2 @@
 spring.datasource.password=your_mysql_password_here
+growpath.gemini.api-key=your_gemini_key_here

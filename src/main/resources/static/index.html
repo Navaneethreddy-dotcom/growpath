@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GrowPath</title>
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <header class="topbar">
@@ -84,6 +84,26 @@
       </section>
     </div>
 
+    <section id="chat" class="card" hidden aria-label="Ask about your plan">
+      <div class="chat-head">
+        <h2>Ask about your plan</h2>
+        <label class="chat-lang">Language
+          <select id="chatLang">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="te">తెలుగు</option>
+          </select>
+        </label>
+      </div>
+      <div id="chatLog" class="chat-log" aria-live="polite"></div>
+      <div id="chatChips" class="chips"></div>
+      <form id="chatForm" class="chat-form" autocomplete="off">
+        <input id="chatInput" type="text" maxlength="300" placeholder="Type a question about your plan" />
+        <button type="submit" id="chatSend">Send</button>
+      </form>
+      <p class="hint">AI-written explanation for learning only. It can make mistakes and is not investment advice.</p>
+    </section>
+
     <h2>Sectors by 1-Year Performance</h2>
     <p class="sub" id="sectorSub">Loading...</p>
     <div id="sectors" class="sectors"></div>
@@ -127,6 +147,7 @@
       }
     }
   </script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
+  <script src="chat.js?v=1"></script>
 </body>
 </html>

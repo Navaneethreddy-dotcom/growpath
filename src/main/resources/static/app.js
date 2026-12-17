@@ -63,6 +63,8 @@ async function makePlan() {
     savePlan(body, buckets);
     pinned = -1;
     draw();
+    window.growpathPlan = { body, buckets, mode }; // used by the chat helper (chat.js)
+    document.dispatchEvent(new Event("plan-ready"));
   } catch {
     $("result").hidden = true;
     $("message").textContent = "Could not make a plan. Check that the app is running.";

@@ -176,3 +176,18 @@ input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner
 .chips button.active { background: var(--soft); border-color: var(--accent); color: var(--heading); font-weight: 600; }
 .empty { text-align: center; padding: 36px 20px; }
 .empty p { color: var(--muted); max-width: 440px; margin: 8px auto 0; }
+
+/* Chat helper */
+.chat-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.chat-head h2 { margin: 0; }
+.chat-lang { font-size: 13px; color: var(--muted); }
+.chat-lang select { width: auto; margin-left: 6px; display: inline-block; padding: 6px 8px; }
+.chat-log { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin: 14px 0 6px; padding-right: 4px; }
+.bubble { max-width: 85%; padding: 10px 14px; border-radius: 14px; line-height: 1.5; white-space: pre-wrap; font-size: 15px; }
+.bubble.bot { align-self: flex-start; background: var(--soft); color: var(--text); border-bottom-left-radius: 4px; }
+.bubble.me { align-self: flex-end; background: var(--primary); color: var(--primary-text); border-bottom-right-radius: 4px; }
+.bubble.error { color: var(--down); }
+.chat-form { display: flex; gap: 8px; margin-top: 10px; }
+.chat-form input { margin-top: 0; flex: 1; }
+.chat-form button { width: auto; padding: 0 22px; }
+.chat-form button:disabled { opacity: .6; cursor: wait; }
