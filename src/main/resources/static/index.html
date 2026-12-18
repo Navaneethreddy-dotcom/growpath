@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GrowPath</title>
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body>
   <header class="topbar">
@@ -32,6 +32,10 @@
           <input id="age" type="number" min="18" max="80" step="1" placeholder="e.g. 25" inputmode="numeric" />
         </div>
         <div class="field">
+          <label for="years">Years</label>
+          <input id="years" type="number" min="1" max="40" step="1" placeholder="e.g. 10" inputmode="numeric" />
+        </div>
+        <div class="field">
           <label for="risk">Risk level</label>
           <select id="risk">
             <option value="" selected disabled>Choose your risk level</option>
@@ -42,8 +46,13 @@
           <p class="hint">Not sure? <a href="index.html#quiz">Take the 3-question quiz</a></p>
         </div>
         <div class="field">
-          <label for="years">Years</label>
-          <input id="years" type="number" min="1" max="40" step="1" placeholder="e.g. 10" inputmode="numeric" />
+          <label for="insurance">Health insurance</label>
+          <select id="insurance">
+            <option value="" selected disabled>Do you have it?</option>
+            <option value="YES">Yes, I have it</option>
+            <option value="NO">No, I don't</option>
+          </select>
+          <p class="hint">Covers hospital bills in an emergency</p>
         </div>
       </div>
       <div>
@@ -57,17 +66,28 @@
           <button type="button" data-mode="lump">Lump Sum</button>
         </div>
         <button type="submit" id="planBtn">⚡ Generate Smart Plan</button>
-        <p id="liveNote" class="hint" hidden>Your plan now updates as you change things.</p>
       </div>
     </form>
     <p id="message" role="alert"></p>
 
     <div id="emptyPlan" class="card empty">
-      <h2>Your plan will appear here</h2>
-      <p>Enter your age, how many years you want to invest, and how much. Then press <strong>Generate Smart Plan</strong>.</p>
+      <h2 id="emptyTitle">Your plan will appear here</h2>
+      <p id="emptyText">Fill in your age, years, amount, risk level and whether you have health insurance. Then press <strong>Generate Smart Plan</strong>.</p>
+      <button type="button" id="viewPlan" hidden>View my plan</button>
     </div>
 
-    <div id="result" class="layout" hidden>
+    <dialog id="planDialog" class="plan-dialog" aria-label="Your plan">
+      <div class="dlg-head"><h2 id="planTitle">Your plan</h2><button type="button" id="planClose" class="icon-btn" aria-label="Close">✕</button></div>
+      <div id="insuranceGood" class="notice good" role="note" hidden>
+        <strong>✓ Good, you have health insurance.</strong>
+        <span>That protects your investments from emergency medical bills.</span>
+        <span class="small"><b>Note:</b> check that your cover is enough for your needs and renew it on time.</span>
+      </div>
+      <div id="insuranceNote" class="notice" role="note" hidden>
+        <strong>First, take a health insurance cover.</strong>
+        <span>A hospital bill can force you to sell your investments at a bad time. Health insurance pays for that, so it should come before investing. The plan below does not include insurance.</span>
+      </div>
+    <div id="result" class="layout">
       <section class="card">
         <h2>Suggested Asset Allocation</h2>
         <div class="chart">
@@ -84,7 +104,7 @@
       </section>
     </div>
 
-    <section id="chat" class="card" hidden aria-label="Ask about your plan">
+      <section id="chat" class="card" hidden aria-label="Ask about your plan">
       <div class="chat-head">
         <h2>Ask about your plan</h2>
         <label class="chat-lang">Language
@@ -103,6 +123,7 @@
       </form>
       <p class="hint">AI-written explanation for learning only. It can make mistakes and is not investment advice.</p>
     </section>
+    </dialog>
 
     <h2>Sectors by 1-Year Performance</h2>
     <p class="sub" id="sectorSub">Loading...</p>
@@ -147,7 +168,7 @@
       }
     }
   </script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=14"></script>
   <script src="chat.js?v=1"></script>
 </body>
 </html>

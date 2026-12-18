@@ -83,7 +83,7 @@ Promise.all([
       $("cards").textContent = "No sector data yet. After the app starts, the first load can take a minute. Refresh the page.";
       return;
     }
-    $("sub").textContent = "Source: AMFI data via MFAPI, as of " + dateText(data[0].asOf) + ". Educational only.";
+    $("sub").textContent = "Source: AMFI data via MFAPI, as of " + dateText(data[0].asOf) + ". Each sector is measured by one fund. Past returns do not predict the future. Educational only.";
     show();
   })
   .catch(() => { $("sub").textContent = ""; $("cards").textContent = "Could not load sectors."; });

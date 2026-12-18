@@ -9,7 +9,7 @@ let latest = 0;
 // ---- Start values: the SIP share of the plan made on the Planner page ----
 function loadPlan() {
   try {
-    const p = JSON.parse(localStorage.getItem("growpath-plan"));
+    const p = JSON.parse(sessionStorage.getItem("growpath-plan"));
     if (p && Number.isFinite(p.sip) && p.sip > 0 && Number.isFinite(p.years) && p.years > 0) return p;
   } catch (e) { /* nothing saved */ }
   return null;

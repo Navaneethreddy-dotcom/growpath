@@ -35,13 +35,14 @@ function readInputs() {
   if (!amount) problems.push("an amount");
   else if (amount < 1000 || amount > 100000000) problems.push("an amount from ₹1,000 to ₹10,00,00,000");
   if (!$("risk").value) problems.push("your risk level");
+  if (!$("insurance").value) problems.push("health insurance (yes or no)");
 
   return { body: { age, amount, risk: $("risk").value, years }, problems };
 }
 
 const missingText = problems => "Please enter: " + problems.join(", ") + ".";
 
-async function makePlan() {
+async function makePlan(openPopup = true) {
   if (!generated) return;
   const { body, problems } = readInputs();
   if (problems.length) return; // still typing: keep the last plan on screen, say nothing
@@ -57,16 +58,24 @@ async function makePlan() {
     const buckets = await response.json();
     if (request !== latest) return; // ignore an older reply
     $("message").textContent = "";
-    $("emptyPlan").hidden = true;
+    $("emptyPlan").hidden = false; // after closing the pop-up, this card lets them open it again
+    $("emptyTitle").textContent = "Your plan is ready";
+    $("emptyText").textContent = "Change the details above and press Refresh plan, or open your plan again.";
+    $("viewPlan").hidden = false;
     $("planBtn").textContent = "↻ Refresh plan";
     current = { buckets, body };
+    const hasCover = $("insurance").value === "YES";
+    $("insuranceNote").hidden = hasCover;  // no insurance: advise it first
+    $("insuranceGood").hidden = !hasCover; // has insurance: a short thank-you with a reminder
     savePlan(body, buckets);
     pinned = -1;
     draw();
     window.growpathPlan = { body, buckets, mode }; // used by the chat helper (chat.js)
     document.dispatchEvent(new Event("plan-ready"));
+    if (openPopup && !$("planDialog").open) $("planDialog").showModal(); // the plan opens in a pop-up
   } catch {
     $("result").hidden = true;
+    $("planDialog").close();
     $("message").textContent = "Could not make a plan. Check that the app is running.";
   }
 }
@@ -75,9 +84,10 @@ async function makePlan() {
 function savePlan(body, buckets) {
   const sip = buckets.find(b => b.name.startsWith("SIP"));
   try {
-    localStorage.setItem("growpath-plan", JSON.stringify({
+    // sessionStorage: kept while the user moves between pages, gone when the tab or app is closed
+    sessionStorage.setItem("growpath-plan", JSON.stringify({
       age: body.age, risk: body.risk, years: body.years, amount: body.amount,
-      mode, sip: sip ? sip.amount : 0
+      insurance: $("insurance").value, mode, sip: sip ? sip.amount : 0
     }));
   } catch (e) { /* storage blocked: the plan still works */ }
 }
@@ -184,21 +194,6 @@ function indexOf(event) {
   });
 });
 
-// Coming back from another page: refill the boxes and show the saved plan
-function restorePlan() {
-  try {
-    const s = JSON.parse(localStorage.getItem("growpath-plan"));
-    if (!s || !s.age || !s.years || !s.amount || !s.risk) return;
-    $("age").value = s.age;
-    $("years").value = s.years;
-    $("risk").value = s.risk;
-    setMode(s.mode === "lump" ? "lump" : "monthly");
-    $("amount").value = Number(s.amount).toLocaleString("en-IN");
-    renderChips();
-    generated = true;
-    makePlan();
-  } catch (e) { /* nothing saved: start empty */ }
-}
 
 $("planForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -249,7 +244,7 @@ Promise.all([
       $("sectors").textContent = "No sector data yet. After the app starts, the first load can take a minute. Refresh the page.";
       return;
     }
-    $("sectorSub").textContent = "Source: AMFI data via MFAPI, as of " + dateText(list[0].asOf) + ".";
+    $("sectorSub").textContent = "Source: AMFI data via MFAPI, as of " + dateText(list[0].asOf) + ". Each sector is measured by one fund. Past returns do not predict the future.";
     list.sort((a, b) => b.year1 - a.year1).forEach(s => {
       const card = document.createElement("div");
       card.className = "card";
@@ -265,5 +260,34 @@ Promise.all([
   .catch(() => { $("sectorSub").textContent = ""; $("sectors").textContent = "Could not load sectors."; });
 
 if (location.hash === "#quiz") $("quiz").showModal();
+// Coming back from another page in the same visit: put the boxes and the plan back.
+// A new visit (tab or app closed and opened again) starts empty.
+function restorePlan() {
+  try {
+    localStorage.removeItem("growpath-plan"); // old versions saved it here for good
+    // A browser refresh (F5 / reload) starts again from empty. Moving between pages keeps the plan.
+    const nav = performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "reload") {
+      sessionStorage.removeItem("growpath-plan");
+      return;
+    }
+    const s = JSON.parse(sessionStorage.getItem("growpath-plan"));
+    if (!s || !s.age || !s.years || !s.amount || !s.risk || !s.insurance) return;
+    $("age").value = s.age;
+    $("years").value = s.years;
+    $("risk").value = s.risk;
+    $("insurance").value = s.insurance;
+    setMode(s.mode === "lump" ? "lump" : "monthly");
+    $("amount").value = Number(s.amount).toLocaleString("en-IN");
+    renderChips();
+    generated = true;
+    makePlan(false); // show the plan card, but do not pop the window open again
+  } catch (e) { /* nothing saved: start empty */ }
+}
+
 setMode(mode);
-restorePlan(); // first visit: empty boxes; coming back: your last plan
+restorePlan();
+// The plan appears in a pop-up after Generate Smart Plan.
+$("planClose").addEventListener("click", () => $("planDialog").close());
+$("viewPlan").addEventListener("click", () => $("planDialog").showModal());
+$("planDialog").addEventListener("click", e => { if (e.target === $("planDialog")) $("planDialog").close(); }); // click outside

@@ -31,44 +31,28 @@
 
         <div class="field">
           <label for="monthly">Monthly amount (₹)</label>
-          <div class="stepper">
-            <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease by 1,000">−</button>
-            <input id="monthly" type="text" inputmode="numeric" data-format="inr" data-step="1000" data-min="100" data-max="1000000" value="5,000" />
-            <button type="button" class="step-btn" data-dir="1" aria-label="Increase by 1,000">+</button>
-          </div>
-          <p class="hint">Each click changes it by ₹1,000. You can also type any amount.</p>
+          <input id="monthly" type="text" inputmode="numeric" data-format="inr" data-step="1000" data-min="100" data-max="1000000" value="5,000" />
+          <p class="hint">Type any amount from ₹100 to ₹10,00,000.</p>
         </div>
 
         <div class="field">
           <label for="years">Years</label>
-          <div class="stepper">
-            <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease years">−</button>
-            <input id="years" type="number" min="1" max="40" step="1" value="7" inputmode="numeric" />
-            <button type="button" class="step-btn" data-dir="1" aria-label="Increase years">+</button>
-          </div>
+          <input id="years" type="number" min="1" max="40" step="1" value="7" inputmode="numeric" />
         </div>
 
         <div class="field">
           <label for="rate">Assumed yearly return, CAGR (%)</label>
-          <div class="stepper">
-            <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease return by 1">−</button>
-            <input id="rate" type="number" min="1" max="30" step="1" value="12" inputmode="decimal" />
-            <button type="button" class="step-btn" data-dir="1" aria-label="Increase return by 1">+</button>
-          </div>
+          <input id="rate" type="number" min="1" max="30" step="1" value="12" inputmode="decimal" />
           <p id="rateMoney" class="money"></p>
-          <p class="hint">CAGR means the average growth per year. It starts at 12%, a rough long-run Nifty 50 average. Each click changes it by 1%.
+          <p class="hint">CAGR means the average growth per year. It starts at 12%, a rough long-run Nifty 50 average. This is an assumption, not a promise.
             <button type="button" id="niftyReset" class="linkbtn">Reset to 12%</button></p>
         </div>
 
         <div class="field">
           <label for="stepUp">Yearly step-up (%)</label>
-          <div class="stepper">
-            <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease step-up by 1">−</button>
-            <input id="stepUp" type="number" min="0" max="50" step="1" value="0" inputmode="decimal" />
-            <button type="button" class="step-btn" data-dir="1" aria-label="Increase step-up by 1">+</button>
-          </div>
+          <input id="stepUp" type="number" min="0" max="50" step="1" value="0" inputmode="decimal" />
           <p id="stepMoney" class="money"></p>
-          <p class="hint">Raise your monthly SIP by this % at the start of every year, for example as your income grows. 0 means the same amount every year. Each click changes it by 1%.</p>
+          <p class="hint">Raise your monthly SIP by this % at the start of every year, for example as your income grows. 0 means the same amount every year.</p>
         </div>
       </form>
 
@@ -90,7 +74,6 @@
 
     <p class="note">The 12% default is based on the Nifty 50 total return, which was about 12.4% a year over 10 and 20 years (<a href="https://www.bajajamc.com/knowledge-centre/nifty-50-historical-returns">Bajaj AMC, as of 2026</a>). The last 3 and 5 years were lower (about 8.6% and 10.1% as of July 2026). Returns are assumed, not guaranteed. A mutual fund can earn more or less than the index. Educational only.</p>
   </main>
-  <script src="stepper.js"></script>
-  <script src="sip.js?v=4"></script>
+  <script src="sip.js?v=6"></script>
 </body>
 </html>
